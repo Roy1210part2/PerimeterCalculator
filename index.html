@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>구해봐용 둘레</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- 좌측 사이드바 -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <h1 class="brand">구해봐용 둘레</h1>
+        <p class="brand-sub">정다각형의 둘레를 직접 구해봐요</p>
+
+        <nav class="menu">
+          <button class="menu-btn" data-mode="perimeter">
+            <span class="menu-num">1</span>
+            <span class="menu-label">정다각형의 둘레 구하기</span>
+          </button>
+          <button class="menu-btn" data-mode="side">
+            <span class="menu-num">2</span>
+            <span class="menu-label">둘레가 구해진 정다각형의 한 변 구하기</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="theme-toggle" id="theme-toggle" aria-label="다크 모드 전환">
+          <span class="theme-track"><span class="theme-thumb"></span></span>
+          <span class="theme-label">다크 모드</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 우측 메인 캔버스 -->
+    <main class="main">
+      <div class="topbar">
+        <button class="back-btn" id="back-btn" disabled>
+          <span class="back-arrow">‹</span> 되돌아가기
+        </button>
+        <div class="status-pill" id="status-pill" hidden></div>
+      </div>
+
+      <div class="canvas-wrap" id="canvas-wrap">
+        <svg id="stage" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" class="grid-line" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect id="grid-bg" x="0" y="0" width="100%" height="100%" fill="url(#grid-pattern)" />
+          <g id="shape-layer"></g>
+          <g id="anim-layer"></g>
+          <g id="ruler-layer"></g>
+        </svg>
+
+        <div class="empty-hint" id="empty-hint">
+          <p>왼쪽에서 학습 메뉴를 선택해 시작하세요</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 모달 오버레이 -->
+  <div class="overlay" id="overlay" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="src/geometry.js"></script>
+  <script src="src/modals.js"></script>
+  <script src="src/animation.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
