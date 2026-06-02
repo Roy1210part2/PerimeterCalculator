@@ -39,8 +39,11 @@
     setActiveMenu(mode);
     backBtn.disabled = false;
     emptyHint.hidden = true;
-    App.modals.openInput(mode, onInputSubmit);
+    App.modals.openInput(mode, onInputSubmit, onModalClose);
   }
+
+  // 모달 X(끝내기) → 초기 상태로
+  function onModalClose() { reset(true); }
 
   function onInputSubmit(input) {
     // 입력값으로 데이터 확정
@@ -63,9 +66,13 @@
     state.shape = App.geometry.renderPolygon(state.data.n, state.data.sideCm);
     setStatus(`정${state.data.n}각형 · 한 변 ${fmt(state.data.sideCm)}cm`);
 
-    // 렌더 직후 계산 모달
+    // 도형이 만들어지는 애니메이션 → 안내 메시지 → 계산 모달
+    App.animation.buildIntro(state.mode, state.data, state.shape, openCalcStep);
+  }
+
+  function openCalcStep() {
     state.step = "calculate";
-    App.modals.openCalc(state.mode, state.data, onCalcSuccess, onCalcWrong);
+    App.modals.openCalc(state.mode, state.data, onCalcSuccess, onCalcWrong, onModalClose);
   }
 
   function onCalcWrong() {
@@ -91,7 +98,10 @@
     App.geometry.clearLayer("shape-layer");
     App.geometry.clearLayer("anim-layer");
     App.geometry.clearLayer("ruler-layer");
-    document.getElementById("shape-layer").style.opacity = "1";
+    const sl = document.getElementById("shape-layer");
+    sl.style.opacity = "1";
+    sl.removeAttribute("transform");
+    document.querySelectorAll(".canvas-banner").forEach((b) => b.remove());
     state.shape = null;
     state.data = null;
     setStatus("");

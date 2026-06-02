@@ -21,12 +21,13 @@
     return n;
   }
 
-  /** 빈칸 input 생성. expected: 정답 숫자. */
-  function blank(expected) {
+  /** 빈칸 input 생성. expected: 정답 숫자. group: 교환법칙 그룹명(선택). */
+  function blank(expected, group) {
     const i = el("input", "blank");
     i.type = "number";
     i.inputMode = "numeric";
     i.dataset.answer = String(expected);
+    if (group) i.dataset.group = group;
     return i;
   }
 
@@ -34,14 +35,28 @@
   function term(text) { return el("span", "term", text); }
   function op(text) { return el("span", "op", text); }
 
+  function fmt(x) {
+    return Number.isInteger(x) ? String(x) : String(Math.round(x * 100) / 100);
+  }
+
+  /** 모달 우상단 X(끝내기) 버튼 추가 */
+  function addClose(onClose) {
+    const x = el("button", "modal-close", "×");
+    x.setAttribute("aria-label", "끝내기");
+    x.title = "끝내기";
+    x.addEventListener("click", () => onClose && onClose());
+    body().appendChild(x);
+  }
+
   /* =======================================================
      입력 모달
      mode === 'perimeter' → { n, sideCm }
      mode === 'side'      → { n, perimeter }
      ======================================================= */
-  function openInput(mode, onSubmit) {
+  function openInput(mode, onSubmit, onClose) {
     const isPeri = mode === "perimeter";
     body().innerHTML = "";
+    addClose(onClose);
 
     const title = el("h2", "modal-title",
       isPeri ? "정다각형의 둘레 구하기" : "정다각형의 한 변 구하기");
@@ -108,19 +123,26 @@
      data(perimeter) = { n, sideCm, perimeter }
      data(side)      = { n, perimeter, sideCm }
      ======================================================= */
-  function openCalc(mode, data, onSuccess, onWrong) {
+  function openCalc(mode, data, onSuccess, onWrong, onClose) {
     const isPeri = mode === "perimeter";
     body().innerHTML = "";
+    addClose(onClose);
+
+    const { n, sideCm, perimeter } = data;
 
     const title = el("h2", "modal-title", "수식을 완성해 보세요");
     const hint = el("p", "modal-hint",
       isPeri
         ? "모든 변의 길이가 같으니, 더하기를 곱하기로 바꿀 수 있어요."
         : "한 변이 여러 개 모여 둘레가 돼요. 거꾸로 나누면 한 변을 구할 수 있어요.");
+    // 주어진 조건 표시(풀이를 돕기 위해). 한 변 구하기에서는 정답인 한 변은 숨김.
+    const context = el("div", "modal-context",
+      isPeri
+        ? `한 변의 길이 <b>${fmt(sideCm)}cm</b> · 변의 수 <b>${n}개</b>`
+        : `둘레 <b>${fmt(perimeter)}cm</b> · 변의 수 <b>${n}개</b>`);
     body().appendChild(title);
     body().appendChild(hint);
-
-    const { n, sideCm, perimeter } = data;
+    body().appendChild(context);
 
     if (isPeri) {
       // Step 1: s + s + ... (n개) = 합
@@ -134,12 +156,12 @@
       row1.appendChild(blank(perimeter));
       s1.appendChild(row1);
 
-      // Step 2: s × n = P
+      // Step 2: s × n = P (곱셈 교환법칙 인정 — 4×7, 7×4 모두 정답)
       const s2 = stepBox("곱하기로 간단히");
       const row2 = el("div", "formula");
-      row2.appendChild(blank(sideCm));
+      row2.appendChild(blank(sideCm, "mult"));
       row2.appendChild(op("×"));
-      row2.appendChild(blank(n));
+      row2.appendChild(blank(n, "mult"));
       row2.appendChild(op("="));
       row2.appendChild(blank(perimeter));
       s2.appendChild(row2);
@@ -200,7 +222,26 @@
     function validate() {
       const blanks = [...body().querySelectorAll(".blank")];
       let allOk = true;
+
+      // 교환법칙 그룹: 입력값의 집합이 정답값의 집합과 같으면 모두 정답
+      const groups = {};
       for (const b of blanks) {
+        if (b.dataset.group) (groups[b.dataset.group] ||= []).push(b);
+      }
+      const grouped = new Set();
+      for (const key in groups) {
+        const gb = groups[key];
+        gb.forEach((b) => grouped.add(b));
+        const expected = gb.map((b) => parseFloat(b.dataset.answer)).sort((a, c) => a - c);
+        const got = gb.map((b) => parseFloat(b.value)).sort((a, c) => a - c);
+        const ok = got.every((v) => !Number.isNaN(v)) &&
+          expected.every((v, i) => v === got[i]);
+        gb.forEach((b) => { b.classList.toggle("ok", ok); b.classList.toggle("bad", !ok); });
+        if (!ok) allOk = false;
+      }
+
+      for (const b of blanks) {
+        if (grouped.has(b)) continue;
         const expected = parseFloat(b.dataset.answer);
         const got = parseFloat(b.value);
         const ok = got === expected;

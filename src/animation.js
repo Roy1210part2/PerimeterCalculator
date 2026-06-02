@@ -44,9 +44,58 @@
     return a + d * t;
   }
 
-  /* ---------- 1) 변 스포트라이트 ---------- */
-  async function spotlight(shape) {
+  /* ---------- 0) 도형 등장 + 안내 배너 ---------- */
+  async function buildIntro(mode, data, shape, onProceed) {
+    cancelled = false;
+    const layer = document.getElementById("shape-layer");
+    const { w, h } = shape.view;
+    const cx = w / 2, cy = h / 2;
+    layer.removeAttribute("transform");
+
+    // 중심 기준 살짝 튀어오르며 등장
+    await tween(700, (p) => {
+      const e = easeOutBack(p);
+      const s = 0.4 + 0.6 * e;
+      layer.style.opacity = String(Math.min(1, p * 1.6));
+      layer.setAttribute("transform",
+        `translate(${cx} ${cy}) scale(${s}) translate(${-cx} ${-cy})`);
+    });
+    layer.removeAttribute("transform");
+    layer.style.opacity = "1";
+    if (cancelled) return;
+
+    showBanner(mode, onProceed);
+  }
+
+  function showBanner(mode, onProceed) {
+    const wrap = document.getElementById("canvas-wrap");
+    wrap.querySelectorAll(".canvas-banner").forEach((b) => b.remove());
+
+    const banner = document.createElement("div");
+    banner.className = "canvas-banner";
+    const msg = mode === "perimeter"
+      ? "도형이 완성됐어요! 둘레를 구해볼까요?"
+      : "도형이 완성됐어요! 한 변을 구해볼까요?";
+    banner.appendChild(Object.assign(document.createElement("span"),
+      { className: "banner-msg", textContent: msg }));
+
+    const btn = document.createElement("button");
+    btn.className = "btn btn-primary banner-btn";
+    btn.textContent = mode === "perimeter" ? "둘레 구하기" : "한 변 구하기";
+    btn.addEventListener("click", () => { banner.remove(); onProceed && onProceed(); });
+    banner.appendChild(btn);
+    wrap.appendChild(banner);
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  /* ---------- 1) 변 스포트라이트 (변의 길이·변의 수 크게 표시) ---------- */
+  async function spotlight(shape, data, mode) {
     const { edges } = shape;
+    const labels = sideLabels(shape, data);
     const per = 1500 / edges.length;
     for (let k = 0; k < edges.length; k++) {
       if (cancelled) return;
@@ -54,6 +103,22 @@
       await wait(per);
     }
     await wait(150);
+    labels.forEach((l) => l.remove());
+  }
+
+  /** 스포트라이트 중 화면 좌측에 큰 글씨로 조건 표시 */
+  function sideLabels(shape, data) {
+    const layer = document.getElementById("anim-layer");
+    const lines = [`한 변 ${fmt(data.sideCm)} cm`, `변의 수 ${data.n} 개`];
+    return lines.map((txt, i) => {
+      const t = svgEl("text",
+        { x: 48, y: 86 + i * 56, "text-anchor": "start" }, "anim-side-label");
+      t.textContent = txt;
+      t.style.opacity = "0";
+      layer.appendChild(t);
+      tween(350, (p) => { t.style.opacity = String(p); });
+      return t;
+    });
   }
 
   /* ---------- 2) 중앙 수식 팝업 ---------- */
@@ -247,7 +312,7 @@
     cancelled = false;
     await wait(1000); // 1.0초 대기
     if (cancelled) return;
-    await spotlight(shape); // 1.5초
+    await spotlight(shape, data, mode); // 1.5초
     if (cancelled) return;
     await formulaPopup(mode, data, shape); // 1.5초
     if (cancelled) return;
@@ -256,5 +321,5 @@
 
   function stop() { cancelled = true; }
 
-  App.animation = { play, stop };
+  App.animation = { buildIntro, play, stop };
 })();

@@ -306,6 +306,7 @@ body.dark-mode .theme-thumb { transform: translateX(22px); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 
 .modal {
+  position: relative;
   width: min(640px, 92vw);
   max-height: 88vh;
   overflow-y: auto;
@@ -334,9 +335,44 @@ body.dark-mode .theme-thumb { transform: translateX(22px); }
 .modal-hint {
   font-size: 15px;
   color: var(--text-soft);
-  margin: 0 0 26px;
+  margin: 0 0 16px;
   line-height: 1.5;
 }
+
+/* 모달 우상단 X(끝내기) */
+.modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--panel-border);
+  border-radius: 50%;
+  background: var(--bg-canvas);
+  color: var(--text-soft);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, color 0.2s ease;
+}
+.modal-close:hover { transform: scale(1.06); color: var(--text-strong); }
+.modal-close:active { transform: scale(0.96); }
+
+/* 주어진 조건 표시 */
+.modal-context {
+  display: inline-block;
+  padding: 10px 16px;
+  margin: 0 0 24px;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 16px;
+  font-weight: 600;
+}
+.modal-context b { font-weight: 800; }
 
 /* 입력 모달 폼 */
 .field {
@@ -448,6 +484,49 @@ body.dark-mode .theme-thumb { transform: translateX(22px); }
   font-size: 34px;
   font-weight: 800;
   fill: var(--accent);
+}
+
+/* 스포트라이트 중 좌측 큰 조건 라벨 */
+.anim-side-label {
+  font-size: 38px;
+  font-weight: 800;
+  fill: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+/* 도형 완성 후 안내 배너 */
+.canvas-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px 16px 24px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--panel-border);
+  box-shadow: var(--shadow-md);
+  animation: banner-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  z-index: 20;
+}
+@keyframes banner-rise {
+  from { opacity: 0; transform: translateX(-50%) translateY(16px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.banner-msg {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.banner-btn {
+  flex: 0 0 auto;
+  padding: 12px 26px;
+  font-size: 16px;
 }
 .ruler-tick { stroke: var(--accent); stroke-width: 1.5; }
 .ruler-label { fill: var(--text-strong); font-size: 14px; font-weight: 600; }
